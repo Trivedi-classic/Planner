@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Baby Shower Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cream: #FBF5EA;
+    --cream-2: #F4E6D0;
+    --paper: #FFFDF7;
+    --terracotta: #C95E2E;
+    --terracotta-deep: #9C4419;
+    --marigold: #D9A441;
+    --brown: #3D2317;
+    --brown-soft: #6B4A38;
+    --sage: #5C7556;
+    --line: rgba(61, 35, 23, 0.12);
+    --shadow: 0 1px 0 rgba(61, 35, 23, 0.04), 0 8px 28px -12px rgba(156, 68, 25, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Manrope', system-ui, sans-serif;
+    background: var(--cream);
+    color: var(--brown);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(217, 164, 65, 0.10), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(201, 94, 46, 0.08), transparent 45%);
+    background-attachment: fixed;
+  }
+
+  .page { max-width: 1280px; margin: 0 auto; padding: 56px 40px 80px; }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 32px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 40px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--terracotta); }
+  .eyebrow .line { width: 28px; height: 1px; background: var(--terracotta); opacity: 0.4; }
+  h1.title {
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: clamp(48px, 6vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    color: var(--brown);
+  }
+  h1.title em { font-style: italic; color: var(--terracotta); }
+  .subtitle { margin-top: 14px; font-size: 16px; color: var(--brown-soft); max-width: 44ch; }
+
+  .summary { text-align: right; min-width: 280px; }
+  .summary-num { font-family: 'DM Serif Display', serif; font-size: 56px; line-height: 1; color: var(--brown); }
+  .summary-num span { color: var(--terracotta); }
+  .summary-num small { font-size: 22px; color: var(--brown-soft); margin-left: 4px; }
+  .summary-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brown-soft); margin-top: 8px; }
+  .summary-bar { margin-top: 14px; width: 100%; height: 6px; background: var(--cream-2); border-radius: 999px; overflow: hidden; }
+  .summary-bar > div { height: 100%; background: linear-gradient(90deg, var(--marigold), var(--terracotta)); border-radius: 999px; transition: width 0.5s cubic-bezier(.2,.8,.2,1); }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brown-soft);
+  }
+  .live-pill .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 0 0 rgba(92, 117, 86, 0.6); animation: livepulse 2s infinite; }
+  .live-pill.offline .live-dot { background: var(--terracotta); animation: none; }
+  @keyframes livepulse {
+    0% { box-shadow: 0 0 0 0 rgba(92, 117, 86, 0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(92, 117, 86, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(92, 117, 86, 0); }
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 980px) {
+    .grid { grid-template-columns: 1fr; }
+    .hero { grid-template-columns: 1fr; align-items: start; }
+    .summary { text-align: left; }
+  }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(61, 35, 23, 0.04), 0 18px 40px -18px rgba(156, 68, 25, 0.28); }
+
+  .card-head { padding: 26px 26px 18px; border-bottom: 1px dashed var(--line); position: relative; }
+  .card-head .meal-time { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brown-soft); font-weight: 600; }
+  .card-head h2 {
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: 36px;
+    line-height: 1;
+    margin-top: 6px;
+    color: var(--brown);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .card-head .glyph { width: 28px; height: 28px; color: var(--terracotta); flex-shrink: 0; }
+  .card-progress { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
+  .card-progress .bar { flex: 1; height: 4px; background: var(--cream-2); border-radius: 999px; overflow: hidden; }
+  .card-progress .bar > div { height: 100%; background: var(--terracotta); border-radius: 999px; transition: width 0.5s cubic-bezier(.2,.8,.2,1); }
+  .card-progress .count { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--brown-soft); font-weight: 600; min-width: 32px; text-align: right; }
+  .card-progress .count b { color: var(--brown); font-weight: 700; }
+
+  ul.items { list-style: none; padding: 8px 0; flex: 1; }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 26px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s ease;
+    border-top: 1px solid transparent;
+    border-bottom: 1px solid transparent;
+  }
+  .item + .item { border-top: 1px solid var(--line); }
+  .item:hover { background: rgba(217, 164, 65, 0.07); }
+  .item .num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--marigold);
+    width: 22px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.3s ease, opacity 0.3s ease;
+  }
+  .item .name {
+    flex: 1;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--brown);
+    transition: color 0.3s ease, text-decoration-color 0.3s ease;
+    text-decoration: line-through;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1.5px;
+  }
+  .item .note { font-size: 12px; color: var(--brown-soft); font-weight: 400; margin-left: 6px; font-style: italic; }
+
+  .check {
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid var(--brown);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent;
+    transition: all 0.25s cubic-bezier(.2,.8,.2,1);
+    position: relative;
+  }
+  .check svg {
+    width: 14px; height: 14px;
+    stroke: var(--paper);
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+    transition: stroke-dashoffset 0.3s ease 0.05s;
+  }
+  .item.done .check { background: var(--terracotta); border-color: var(--terracotta); }
+  .item.done .check svg { stroke-dashoffset: 0; }
+  .item.done .name { color: var(--brown-soft); text-decoration-color: var(--brown-soft); }
+  .item.done .num { color: var(--brown-soft); opacity: 0.5; }
+
+  .card-foot {
+    padding: 16px 26px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: linear-gradient(180deg, transparent, rgba(244, 230, 208, 0.4));
+  }
+  .card-foot .status { font-size: 13px; color: var(--brown-soft); display: flex; align-items: center; gap: 8px; }
+  .card-foot .status .pulse {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--marigold);
+    box-shadow: 0 0 0 0 rgba(217, 164, 65, 0.6);
+    animation: pulse 2s infinite;
+  }
+  .card.complete .card-foot .status .pulse { background: var(--sage); box-shadow: none; animation: none; }
+  .card.complete .card-foot .status { color: var(--sage); font-weight: 600; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(217, 164, 65, 0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(217, 164, 65, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(217, 164, 65, 0); }
+  }
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--brown-soft);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.04em;
+  }
+  .reset-btn:hover { border-color: var(--terracotta); color: var(--terracotta); }
+
+  .item.custom .num { color: var(--sage); }
+  .item .del {
+    opacity: 0;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--brown-soft);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    margin-left: -6px;
+    transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease;
+    flex-shrink: 0;
+  }
+  .item:hover .del { opacity: 0.7; }
+  .item .del:hover { opacity: 1 !important; background: rgba(201, 94, 46, 0.12); color: var(--terracotta); }
+  .item .del svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; }
+
+  .add-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 26px;
+    border-top: 1px solid var(--line);
+    background: rgba(244, 230, 208, 0.25);
+  }
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    font: inherit;
+    font-size: 14px;
+    color: var(--terracotta);
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    letter-spacing: 0.01em;
+  }
+  .add-btn:hover { color: var(--terracotta-deep); }
+  .add-btn .plus {
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    border: 1.5px dashed var(--terracotta);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; line-height: 1;
+    transition: all 0.2s ease;
+  }
+  .add-btn:hover .plus { background: var(--terracotta); color: var(--paper); border-style: solid; }
+
+  .add-form { display: none; align-items: center; gap: 10px; width: 100%; }
+  .add-form.open { display: flex; }
+  .add-row.editing .add-btn { display: none; }
+  .add-form input {
+    flex: 1;
+    border: none;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--brown);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .add-form input:focus { border-color: var(--terracotta); box-shadow: 0 0 0 3px rgba(201, 94, 46, 0.12); }
+  .add-form input::placeholder { color: var(--brown-soft); opacity: 0.6; }
+  .add-form .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .add-form .btn.primary { background: var(--terracotta); color: var(--paper); }
+  .add-form .btn.primary:hover { background: var(--terracotta-deep); }
+  .add-form .btn.ghost { background: transparent; color: var(--brown-soft); padding: 10px 8px; }
+  .add-form .btn.ghost:hover { color: var(--brown); }
+
+  .foot {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--brown-soft);
+  }
+  .foot .ornament { display: flex; align-items: center; gap: 10px; letter-spacing: 0.16em; text-transform: uppercase; font-size: 11px; }
+  .foot .ornament svg { color: var(--terracotta); }
+
+  .confetti { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; overflow: hidden; z-index: 100; }
+  .confetti span { position: absolute; width: 8px; height: 12px; top: -20px; opacity: 0; animation: fall 2.6s cubic-bezier(.2,.5,.4,1) forwards; }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .setup-banner {
+    background: rgba(201, 94, 46, 0.08);
+    border: 1px solid rgba(201, 94, 46, 0.3);
+    color: var(--terracotta-deep);
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  .setup-banner code { background: rgba(201, 94, 46, 0.12); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="hero">
+      <div>
+        <div class="eyebrow">
+          <span class="dot"></span>
+          <span>Godh Bharai · Planner</span>
+          <span class="line"></span>
+        </div>
+        <h1 class="title">Baby Shower<br/><em>day of plan.</em></h1>
+        <p class="subtitle">A simple checklist for the morning's menu, the afternoon's feast, and everything to carry to the hall. Tap an item to mark it ready — everyone with the link sees updates live.</p>
+      </div>
+
+      <div class="summary">
+        <div class="summary-num"><span id="total-done">0</span><small>/<span id="total-all">15</span></small></div>
+        <div class="summary-label">Items ready</div>
+        <div class="summary-bar"><div id="overall-bar" style="width:0%"></div></div>
+        <div class="live-pill" id="live-pill"><span class="live-dot"></span><span id="live-text">Connecting…</span></div>
+      </div>
+    </header>
+
+    <div id="setup-banner" class="setup-banner" style="display:none;">
+      <b>Setup needed.</b> Edit <code>index.html</code> and replace <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> with your project's values (see README).
+    </div>
+
+    <main class="grid" id="grid"></main>
+
+    <footer class="foot">
+      <div class="ornament">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3M3 3l2 2M11 11l2 2M13 3l-2 2M3 13l2-2"/></svg>
+        <span>With love &amp; blessings</span>
+      </div>
+      <div>Tap items to check off · Shared with everyone on the link</div>
+    </footer>
+
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  // ===== CONFIG: paste your Supabase project URL + anon key here =====
+  const SUPABASE_URL = 'https://ogiaiixhgzqlfkdqbegw.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable__FMlevc4_AXzUdki-H71rw_OSojLNwB';
+  // ====================================================================
+
+  const SECTIONS = [
+    {
+      id: 'breakfast',
+      time: 'Morning · 7:00 AM onwards',
+      title: 'Breakfast',
+      glyph: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h18c0 5-4 9-9 9s-9-4-9-9z"/><path d="M23 14c2 0 4 1 4 3s-2 3-4 3"/><path d="M9 9c0-1 1-2 1-3M14 9c0-1 1-2 1-3M19 9c0-1 1-2 1-3"/></svg>',
+      items: [
+        { name: 'Tea', note: 'with adrak & elaichi' },
+        { name: 'Sev Khamani' },
+        { name: 'Iddha' },
+        { name: 'Samosa' },
+      ],
+    },
+    {
+      id: 'lunch',
+      time: 'Afternoon · 1:00 PM',
+      title: 'Lunch',
+      glyph: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="6"/><path d="M16 5v2M16 25v2M5 16h2M25 16h2"/></svg>',
+      items: [
+        { name: 'Shahi Paneer' },
+        { name: 'Chana Masala' },
+        { name: 'Dal Makhani' },
+        { name: 'Rice', note: 'jeera & plain' },
+        { name: 'Salad' },
+        { name: 'Gajar Halva' },
+        { name: 'Raita' },
+      ],
+    },
+    {
+      id: 'hall',
+      time: 'To pack · Before leaving',
+      title: 'Take to hall',
+      glyph: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h20l-2 16H8z"/><path d="M11 11V8a5 5 0 0110 0v3"/></svg>',
+      items: [
+        { name: 'Snack dishes' },
+        { name: 'Lunch dishes' },
+        { name: 'Spoons' },
+        { name: 'Tissues' },
+      ],
+    },
+  ];
+
+  const CONFIGURED = SUPABASE_URL !== 'YOUR_SUPABASE_URL' && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY';
+  const supabase = CONFIGURED ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  let store = { checks: {}, customs: {} };
+  let lastCompleteCount = 0;
+  let initialised = false;
+  const openForms = new Set();
+  const draftValues = new Map();
+
+  function baseKey(sectionId, idx) { return `${sectionId}:b${idx}`; }
+  function customKey(sectionId, id) { return `${sectionId}:c${id}`; }
+
+  function itemsFor(section) {
+    const base = section.items.map((it, idx) => ({
+      key: baseKey(section.id, idx),
+      name: it.name,
+      note: it.note,
+      custom: false,
+    }));
+    const customs = (store.customs[section.id] || []).map(c => ({
+      key: customKey(section.id, c.id),
+      name: c.name,
+      note: null,
+      custom: true,
+      cid: c.id,
+    }));
+    return [...base, ...customs];
+  }
+
+  const grid = document.getElementById('grid');
+
+  function renderCard(section) {
+    let card = document.querySelector(`.card[data-section="${section.id}"]`);
+    if (!card) {
+      card = document.createElement('section');
+      card.className = 'card';
+      card.dataset.section = section.id;
+      grid.appendChild(card);
+    }
+
+    const list = itemsFor(section);
+    const itemsHtml = list.map((it, idx) => {
+      const done = !!store.checks[it.key];
+      return `
+        <li class="item ${done ? 'done' : ''} ${it.custom ? 'custom' : ''}" data-key="${it.key}" ${it.custom ? `data-cid="${it.cid}"` : ''}>
+          <span class="num">${String(idx + 1).padStart(2, '0')}</span>
+          <span class="name">${escapeHtml(it.name)}${it.note ? `<span class="note">— ${escapeHtml(it.note)}</span>` : ''}</span>
+          ${it.custom ? `<button class="del" data-del="${it.cid}" aria-label="Remove ${escapeHtml(it.name)}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>` : ''}
+          <span class="check" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
+          </span>
+        </li>
+      `;
+    }).join('');
+
+    const isOpen = openForms.has(section.id);
+    const draft = draftValues.get(section.id) || '';
+
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="meal-time">${section.time}</div>
+        <h2><span class="glyph">${section.glyph}</span>${section.title}</h2>
+        <div class="card-progress">
+          <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+          <div class="count"><b class="done-count">0</b>/<span class="total-count">${list.length}</span></div>
+        </div>
+      </div>
+      <ul class="items">${itemsHtml}</ul>
+      <div class="add-row ${isOpen ? 'editing' : ''}" data-add-row="${section.id}">
+        <button class="add-btn" data-add-open="${section.id}">
+          <span class="plus">+</span>
+          <span>Add item</span>
+        </button>
+        <form class="add-form ${isOpen ? 'open' : ''}" data-add-form="${section.id}">
+          <input type="text" placeholder="e.g. Mathri, Lassi, Plates…" maxlength="60" required value="${escapeHtml(draft)}" />
+          <button type="submit" class="btn primary">Add</button>
+          <button type="button" class="btn ghost" data-add-cancel="${section.id}">Cancel</button>
+        </form>
+      </div>
+      <div class="card-foot">
+        <div class="status">
+          <span class="pulse"></span>
+          <span class="status-text">In progress</span>
+        </div>
+        <button class="reset-btn" data-reset="${section.id}">Reset</button>
+      </div>
+    `;
+
+    if (isOpen) {
+      const input = card.querySelector('input');
+      if (input && document.activeElement !== input) {
+        setTimeout(() => { try { input.focus(); input.setSelectionRange(input.value.length, input.value.length); } catch (e) {} }, 0);
+      }
+      if (input) {
+        input.addEventListener('input', () => draftValues.set(section.id, input.value));
+        input.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape') { ev.preventDefault(); closeAddForm(section.id); }
+        });
+      }
+    }
+    return card;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function renderAll() {
+    grid.innerHTML = '';
+    SECTIONS.forEach(renderCard);
+  }
+
+  grid.addEventListener('click', e => {
+    const addOpen = e.target.closest('[data-add-open]');
+    const addCancel = e.target.closest('[data-add-cancel]');
+    const del = e.target.closest('[data-del]');
+    const reset = e.target.closest('[data-reset]');
+    const item = e.target.closest('.item');
+
+    if (addOpen) { openAddForm(addOpen.dataset.addOpen); return; }
+    if (addCancel) { closeAddForm(addCancel.dataset.addCancel); return; }
+    if (del) {
+      e.stopPropagation();
+      const cid = del.dataset.del;
+      const sid = del.closest('.card').dataset.section;
+      store.customs[sid] = (store.customs[sid] || []).filter(c => c.id !== cid);
+      delete store.checks[customKey(sid, cid)];
+      renderCard(SECTIONS.find(s => s.id === sid));
+      updateProgress();
+      deleteCustom(sid, cid);
+      return;
+    }
+    if (reset) {
+      const sid = reset.dataset.reset;
+      const keysToClear = Object.keys(store.checks).filter(k => k.startsWith(sid + ':'));
+      keysToClear.forEach(k => delete store.checks[k]);
+      document.querySelectorAll(`.card[data-section="${sid}"] .item`).forEach(li => li.classList.remove('done'));
+      updateProgress();
+      resetSection(sid, keysToClear);
+      return;
+    }
+    if (item) {
+      const k = item.dataset.key;
+      const wasDone = !!store.checks[k];
+      if (wasDone) delete store.checks[k]; else store.checks[k] = true;
+      item.classList.toggle('done', !!store.checks[k]);
+      updateProgress();
+      if (!wasDone) maybeCelebrate();
+      toggleCheck(k, !wasDone);
+    }
+  });
+
+  grid.addEventListener('submit', e => {
+    const form = e.target.closest('[data-add-form]');
+    if (!form) return;
+    e.preventDefault();
+    const sid = form.dataset.addForm;
+    const input = form.querySelector('input');
+    const name = input.value.trim();
+    if (!name) return;
+    draftValues.set(sid, '');
+    input.value = '';
+    addCustom(sid, name).then(() => openForms.add(sid));
+  });
+
+  function openAddForm(sid) {
+    openForms.add(sid);
+    draftValues.set(sid, draftValues.get(sid) || '');
+    renderCard(SECTIONS.find(s => s.id === sid));
+    updateProgress();
+  }
+  function closeAddForm(sid) {
+    openForms.delete(sid);
+    draftValues.delete(sid);
+    renderCard(SECTIONS.find(s => s.id === sid));
+    updateProgress();
+  }
+
+  function updateProgress() {
+    let totalDone = 0, totalAll = 0;
+    SECTIONS.forEach(section => {
+      const card = document.querySelector(`.card[data-section="${section.id}"]`);
+      if (!card) return;
+      const list = itemsFor(section);
+      let done = 0;
+      list.forEach(it => { if (store.checks[it.key]) done++; });
+      const total = list.length;
+      totalDone += done; totalAll += total;
+      const pct = total ? (done / total) * 100 : 0;
+      card.querySelector('.bar-fill').style.width = pct + '%';
+      card.querySelector('.done-count').textContent = done;
+      card.querySelector('.total-count').textContent = total;
+      const complete = total > 0 && done === total;
+      card.classList.toggle('complete', complete);
+      card.querySelector('.status-text').textContent =
+        total === 0 ? 'Empty list' :
+        done === 0 ? 'Not started' :
+        complete ? 'All ready ✓' :
+        `${total - done} left to go`;
+    });
+    document.getElementById('total-done').textContent = totalDone;
+    document.getElementById('total-all').textContent = totalAll;
+    document.getElementById('overall-bar').style.width = (totalAll ? (totalDone / totalAll) * 100 : 0) + '%';
+  }
+
+  function maybeCelebrate() {
+    const completeCards = document.querySelectorAll('.card.complete').length;
+    if (completeCards > lastCompleteCount) confetti();
+    lastCompleteCount = completeCards;
+  }
+  function confetti() {
+    const colors = ['#C95E2E', '#D9A441', '#5C7556', '#9C4419', '#F4E6D0'];
+    const root = document.getElementById('confetti');
+    for (let i = 0; i < 40; i++) {
+      const s = document.createElement('span');
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      s.style.animationDuration = (1.8 + Math.random() * 1.2) + 's';
+      s.style.transform = `rotate(${Math.random() * 360}deg)`;
+      s.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      root.appendChild(s);
+      setTimeout(() => s.remove(), 3200);
+    }
+  }
+
+  function setLive(state, text) {
+    const pill = document.getElementById('live-pill');
+    const txt = document.getElementById('live-text');
+    pill.classList.toggle('offline', state === 'offline');
+    txt.textContent = text;
+  }
+
+  // ===== Supabase: data layer =====
+  async function loadAll() {
+    const [checksRes, customsRes] = await Promise.all([
+      supabase.from('checks').select('key'),
+      supabase.from('customs').select('id, section_id, name').order('created_at', { ascending: true }),
+    ]);
+    if (checksRes.error) { console.error(checksRes.error); setLive('offline', 'Load failed'); return; }
+    if (customsRes.error) { console.error(customsRes.error); setLive('offline', 'Load failed'); return; }
+
+    const checks = {};
+    for (const row of checksRes.data) checks[row.key] = true;
+    const customs = {};
+    for (const row of customsRes.data) {
+      customs[row.section_id] = customs[row.section_id] || [];
+      customs[row.section_id].push({ id: row.id, name: row.name });
+    }
+    store = { checks, customs };
+    renderAll();
+    updateProgress();
+    lastCompleteCount = document.querySelectorAll('.card.complete').length;
+    initialised = true;
+    setLive('live', 'Live · syncing');
+  }
+
+  async function toggleCheck(key, makeChecked) {
+    if (makeChecked) {
+      const { error } = await supabase.from('checks').insert({ key });
+      if (error && error.code !== '23505') { console.error(error); setLive('offline', 'Sync failed'); }
+    } else {
+      const { error } = await supabase.from('checks').delete().eq('key', key);
+      if (error) { console.error(error); setLive('offline', 'Sync failed'); }
+    }
+  }
+
+  async function addCustom(sectionId, name) {
+    const id = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+    const { error } = await supabase.from('customs').insert({ id, section_id: sectionId, name });
+    if (error) { console.error(error); setLive('offline', 'Sync failed'); }
+  }
+
+  async function deleteCustom(sectionId, cid) {
+    const checkKey = customKey(sectionId, cid);
+    await supabase.from('checks').delete().eq('key', checkKey);
+    const { error } = await supabase.from('customs').delete().eq('id', cid);
+    if (error) { console.error(error); setLive('offline', 'Sync failed'); }
+  }
+
+  async function resetSection(sectionId, keys) {
+    if (!keys.length) return;
+    const { error } = await supabase.from('checks').delete().in('key', keys);
+    if (error) { console.error(error); setLive('offline', 'Sync failed'); }
+  }
+
+  // ===== Supabase: realtime =====
+  function subscribeRealtime() {
+    supabase
+      .channel('planner')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'checks' }, payload => {
+        if (payload.eventType === 'INSERT') {
+          store.checks[payload.new.key] = true;
+        } else if (payload.eventType === 'DELETE') {
+          delete store.checks[payload.old.key];
+        }
+        renderAll();
+        updateProgress();
+        const nowComplete = document.querySelectorAll('.card.complete').length;
+        if (initialised && nowComplete > lastCompleteCount) confetti();
+        lastCompleteCount = nowComplete;
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'customs' }, payload => {
+        if (payload.eventType === 'INSERT') {
+          const r = payload.new;
+          store.customs[r.section_id] = store.customs[r.section_id] || [];
+          if (!store.customs[r.section_id].some(c => c.id === r.id)) {
+            store.customs[r.section_id].push({ id: r.id, name: r.name });
+          }
+        } else if (payload.eventType === 'DELETE') {
+          const r = payload.old;
+          for (const sid of Object.keys(store.customs)) {
+            store.customs[sid] = store.customs[sid].filter(c => c.id !== r.id);
+          }
+        } else if (payload.eventType === 'UPDATE') {
+          const r = payload.new;
+          for (const sid of Object.keys(store.customs)) {
+            const i = store.customs[sid].findIndex(c => c.id === r.id);
+            if (i >= 0) store.customs[sid][i] = { id: r.id, name: r.name };
+          }
+        }
+        renderAll();
+        updateProgress();
+      })
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') setLive('live', 'Live · syncing');
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setLive('offline', 'Reconnecting…');
+      });
+  }
+
+  renderAll();
+  updateProgress();
+  if (CONFIGURED) {
+    loadAll().then(subscribeRealtime);
+  } else {
+    document.getElementById('setup-banner').style.display = 'block';
+    setLive('offline', 'Not configured');
+  }
+</script>
+</body>
+</html>
