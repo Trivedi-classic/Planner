@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0e1326" />
+<title>Nightcap — Speak your day</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg-2: #0e1326;
+    --panel: #161d36;
+    --panel-2: #1c2340;
+    --ink: #eef1ff;
+    --ink-soft: #aeb6da;
+    --ink-faint: #7b85b3;
+    --line: rgba(174, 182, 218, 0.14);
+    --accent: #7c8cff;
+    --accent-2: #b69bff;
+    --p1: #ff6b6b;      /* Work — priority 1 */
+    --p1-bg: rgba(255, 107, 107, 0.13);
+    --p2: #ffb454;      /* Tutoring — priority 2 */
+    --p2-bg: rgba(255, 180, 84, 0.13);
+    --p3: #6fd3c2;      /* Misc — priority 3 */
+    --p3-bg: rgba(111, 211, 194, 0.12);
+    --ok: #5ad19a;
+    --shadow: 0 18px 50px -20px rgba(0,0,0,0.7);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 15% -5%, rgba(124,140,255,0.16), transparent 55%),
+      radial-gradient(900px 500px at 95% 8%, rgba(182,155,255,0.12), transparent 50%),
+      var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 20px 120px; }
+
+  /* Header */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .moon {
+    width: 40px; height: 40px; border-radius: 12px; flex: none;
+    background: linear-gradient(160deg, #2b3566, #161d36);
+    border: 1px solid var(--line);
+    display: grid; place-items: center; font-size: 20px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .brand h1 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em; }
+  .brand p { font-size: 12.5px; color: var(--ink-faint); margin-top: -2px; }
+  .gear {
+    background: var(--panel); border: 1px solid var(--line); color: var(--ink-soft);
+    width: 40px; height: 40px; border-radius: 11px; font-size: 17px; cursor: pointer;
+    transition: .15s; display: grid; place-items: center;
+  }
+  .gear:hover { color: var(--ink); border-color: var(--accent); }
+
+  /* Segmented mode switch */
+  .modes {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px; margin-bottom: 22px;
+  }
+  .modes button {
+    appearance: none; border: 0; background: transparent; color: var(--ink-soft);
+    font: inherit; font-weight: 600; font-size: 14px; padding: 11px 8px; border-radius: 10px;
+    cursor: pointer; transition: .15s; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .modes button .sub { font-weight: 500; color: var(--ink-faint); font-size: 12px; }
+  .modes button[aria-selected="true"] {
+    background: linear-gradient(180deg, var(--panel-2), #232b4d);
+    color: var(--ink); box-shadow: 0 1px 0 rgba(255,255,255,0.05), 0 8px 20px -12px rgba(0,0,0,0.8);
+  }
+
+  .panel { background: linear-gradient(180deg, var(--panel), var(--bg-2)); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+
+  /* Capture (Tonight) */
+  .capture { padding: 26px 22px 24px; text-align: center; }
+  .capture .planning-for { font-size: 13px; color: var(--ink-faint); margin-bottom: 4px; }
+  .capture .planning-for b { color: var(--accent-2); font-weight: 600; }
+  .capture h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 24px; letter-spacing: -0.01em; margin-bottom: 18px; }
+
+  .mic {
+    --size: 124px;
+    width: var(--size); height: var(--size); border-radius: 50%;
+    border: 1px solid var(--line); cursor: pointer; position: relative;
+    background: radial-gradient(circle at 50% 35%, #2a3568, #161d36);
+    color: var(--ink); font-size: 44px; display: grid; place-items: center; margin: 0 auto;
+    transition: transform .12s, box-shadow .2s, border-color .2s;
+    box-shadow: 0 14px 40px -16px rgba(124,140,255,0.6);
+  }
+  .mic:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .mic:active { transform: scale(0.97); }
+  .mic.live { border-color: var(--p1); box-shadow: 0 0 0 0 rgba(255,107,107,0.45); animation: pulse 1.6s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,107,107,0.40); }
+    70% { box-shadow: 0 0 0 22px rgba(255,107,107,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,107,107,0); }
+  }
+  .mic-label { margin-top: 16px; font-size: 14px; color: var(--ink-soft); min-height: 22px; }
+  .mic-label.live { color: var(--p1); font-weight: 600; }
+  .interim { margin-top: 10px; min-height: 22px; font-size: 15px; color: var(--accent-2); font-style: italic; }
+
+  .manual { display: flex; gap: 8px; margin-top: 20px; }
+  .manual input {
+    flex: 1; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px;
+    color: var(--ink); font: inherit; font-size: 15px; padding: 12px 14px;
+  }
+  .manual input::placeholder { color: var(--ink-faint); }
+  .manual input:focus { outline: none; border-color: var(--accent); }
+  .manual button {
+    background: var(--accent); color: #0b1020; border: 0; border-radius: 12px; font: inherit; font-weight: 700;
+    padding: 0 18px; cursor: pointer; transition: .15s;
+  }
+  .manual button:hover { filter: brightness(1.08); }
+
+  .hint { font-size: 12.5px; color: var(--ink-faint); margin-top: 14px; }
+  .hint.warn { color: var(--p2); }
+
+  /* Lists */
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 4px 10px; }
+  .section-head h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-faint); font-weight: 700; }
+  .section-head .count { font-size: 12.5px; color: var(--ink-faint); }
+
+  ul.tasks { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  li.task {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; transition: .15s;
+  }
+  li.task.done { opacity: 0.5; }
+  li.task.done .text { text-decoration: line-through; color: var(--ink-faint); }
+  .check {
+    width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--ink-faint);
+    flex: none; cursor: pointer; display: grid; place-items: center; transition: .15s; background: transparent; color: transparent;
+  }
+  .check.on { background: var(--ok); border-color: var(--ok); color: #0b1020; }
+  .text { flex: 1; font-size: 15px; word-break: break-word; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.02em;
+    border: 1px solid transparent; cursor: pointer; flex: none;
+  }
+  .badge.p1 { color: var(--p1); background: var(--p1-bg); border-color: rgba(255,107,107,0.3); }
+  .badge.p2 { color: var(--p2); background: var(--p2-bg); border-color: rgba(255,180,84,0.3); }
+  .badge.p3 { color: var(--p3); background: var(--p3-bg); border-color: rgba(111,211,194,0.3); }
+  .del { background: transparent; border: 0; color: var(--ink-faint); cursor: pointer; font-size: 17px; padding: 4px; border-radius: 8px; flex: none; transition: .15s; }
+  .del:hover { color: var(--p1); }
+
+  .empty { text-align: center; color: var(--ink-faint); font-size: 14px; padding: 28px 10px; }
+
+  /* Plan (Today) */
+  .plan-head { padding: 24px 22px 20px; border-bottom: 1px solid var(--line); }
+  .plan-head .date { font-size: 13px; color: var(--ink-faint); }
+  .plan-head h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 26px; letter-spacing: -0.01em; margin: 2px 0 14px; }
+  .summary { font-size: 15px; color: var(--ink-soft); line-height: 1.6; }
+  .summary b { color: var(--ink); font-weight: 600; }
+  .stat-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 90px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .stat .n { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; }
+  .stat .l { font-size: 11.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat.p1 .n { color: var(--p1); } .stat.p2 .n { color: var(--p2); } .stat.p3 .n { color: var(--p3); }
+  .plan-body { padding: 18px 18px 22px; }
+  .group-label { display: flex; align-items: center; gap: 8px; margin: 18px 4px 9px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .group-label:first-child { margin-top: 4px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot.p1 { background: var(--p1); } .dot.p2 { background: var(--p2); } .dot.p3 { background: var(--p3); }
+  .group-label.p1 { color: var(--p1); } .group-label.p2 { color: var(--p2); } .group-label.p3 { color: var(--p3); }
+
+  /* Notification banner */
+  .notif-bar {
+    display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 13px 16px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; font-size: 13.5px; color: var(--ink-soft);
+  }
+  .notif-bar .ic { font-size: 18px; }
+  .notif-bar button {
+    margin-left: auto; background: var(--accent); color: #0b1020; border: 0; border-radius: 10px; font: inherit;
+    font-weight: 700; font-size: 13px; padding: 8px 14px; cursor: pointer; white-space: nowrap;
+  }
+  .notif-bar.ok { color: var(--ok); }
+
+  /* Settings modal */
+  .scrim { position: fixed; inset: 0; background: rgba(6,9,20,0.7); backdrop-filter: blur(4px); display: none; place-items: center; padding: 20px; z-index: 50; }
+  .scrim.open { display: grid; }
+  .modal { width: 100%; max-width: 540px; max-height: 86vh; overflow: auto; background: var(--bg-2); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg-2); }
+  .modal-head h2 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 20px; }
+  .modal-body { padding: 20px 22px 26px; }
+  .field { margin-bottom: 20px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+  .field .desc { font-size: 12.5px; color: var(--ink-faint); margin-bottom: 9px; }
+  .field textarea, .field input[type=time] {
+    width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    color: var(--ink); font: inherit; font-size: 14px; padding: 11px 13px; resize: vertical;
+  }
+  .field textarea { min-height: 74px; line-height: 1.6; }
+  .field textarea:focus, .field input:focus { outline: none; border-color: var(--accent); }
+  .key-tag.p1 { color: var(--p1); } .key-tag.p2 { color: var(--p2); }
+  .modal .save { width: 100%; background: var(--accent); color: #0b1020; border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: 15px; padding: 13px; cursor: pointer; margin-top: 4px; }
+  .modal .danger { width: 100%; background: transparent; color: var(--p1); border: 1px solid rgba(255,107,107,0.4); border-radius: 12px; font: inherit; font-weight: 600; font-size: 13.5px; padding: 10px; cursor: pointer; margin-top: 12px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); padding: 12px 18px; border-radius: 12px;
+    font-size: 14px; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: .25s; z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 480px) {
+    .wrap { padding: 20px 14px 120px; }
+    .brand p { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="moon">🌙</div>
+      <div>
+        <h1>Nightcap</h1>
+        <p>Speak tonight · plan at 8 AM</p>
+      </div>
+    </div>
+    <button class="gear" id="openSettings" title="Settings" aria-label="Settings">⚙</button>
+  </header>
+
+  <div class="modes" role="tablist">
+    <button id="tabTonight" role="tab" aria-selected="true">🎙️ Tonight <span class="sub" id="tabTonightSub"></span></button>
+    <button id="tabToday" role="tab" aria-selected="false">☀️ Today <span class="sub" id="tabTodaySub"></span></button>
+  </div>
+
+  <!-- TONIGHT / CAPTURE -->
+  <section id="viewTonight">
+    <div class="panel capture">
+      <div class="planning-for">Planning for <b id="planDate">tomorrow</b></div>
+      <h2>What's on your plate?</h2>
+      <button class="mic" id="micBtn" aria-label="Hold to speak">🎙️</button>
+      <div class="mic-label" id="micLabel">Tap to start speaking</div>
+      <div class="interim" id="interim"></div>
+      <div class="manual">
+        <input id="manualInput" placeholder="…or type a task and press Enter" />
+        <button id="manualAdd">Add</button>
+      </div>
+      <div class="hint" id="speechHint">Each thing you say becomes its own task. Pause between items.</div>
+    </div>
+
+    <div class="section-head">
+      <h3>Captured for <span id="captureDateLabel">tomorrow</span></h3>
+      <span class="count" id="captureCount"></span>
+    </div>
+    <ul class="tasks" id="captureList"></ul>
+  </section>
+
+  <!-- TODAY / PLAN -->
+  <section id="viewToday" hidden>
+    <div class="panel">
+      <div class="plan-head">
+        <div class="date" id="todayDate"></div>
+        <h2>Today's plan</h2>
+        <div class="summary" id="summaryText"></div>
+        <div class="stat-row" id="statRow"></div>
+      </div>
+      <div class="plan-body" id="planBody"></div>
+    </div>
+    <div class="notif-bar" id="notifBar" hidden>
+      <span class="ic">🔔</span>
+      <span id="notifText">Get an 8 AM nudge with your plan.</span>
+      <button id="notifBtn">Enable</button>
+    </div>
+  </section>
+</div>
+
+<!-- SETTINGS -->
+<div class="scrim" id="scrim">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Settings</h2>
+      <button class="gear" id="closeSettings" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Morning plan time</label>
+        <div class="desc">When your daily summary surfaces and (if enabled) a notification fires.</div>
+        <input type="time" id="planTime" value="08:00" />
+      </div>
+      <div class="field">
+        <label class="key-tag p1">Priority 1 · Work keywords</label>
+        <div class="desc">Tasks mentioning any of these = your real job (top priority). Comma-separated.</div>
+        <textarea id="kwWork"></textarea>
+      </div>
+      <div class="field">
+        <label class="key-tag p2">Priority 2 · Tutoring keywords</label>
+        <div class="desc">Tasks mentioning any of these = your tutoring business. Comma-separated.</div>
+        <textarea id="kwTutoring"></textarea>
+      </div>
+      <div class="field">
+        <div class="desc">Everything else is automatically Priority 3 (misc). You can always tap a task's badge to change its priority by hand.</div>
+      </div>
+      <button class="save" id="saveSettings">Save</button>
+      <button class="danger" id="resetAll">Clear all saved tasks &amp; settings</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Constants & storage ---------- */
+  const STORE_KEY = "nightcap_v1";
+  const PRIORITY_META = {
+    1: { label: "Work",     cls: "p1" },
+    2: { label: "Tutoring", cls: "p2" },
+    3: { label: "Misc",     cls: "p3" }
+  };
+  const DEFAULTS = {
+    planTime: "08:00",
+    keywords: {
+      work: ["work","job","meeting","boss","manager","client","deadline","report","email","emails","presentation","present","project","deck","standup","sprint","ticket","jira","slack","office","conference","call","review","quarterly","invoice","onboard","interview","stakeholder","demo","ship","deploy","pr ","pull request"],
+      tutoring: ["tutor","tutoring","student","students","lesson","lessons","class","classes","teach","teaching","homework","session","sessions","worksheet","worksheets","curriculum","exam","quiz","grade","grading","parent","parents","math","algebra","calculus","geometry","sat","act","prep","enrol","enroll","syllabus","study guide","practice test","flashcards"]
+    }
+  };
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+      return {
+        tasksByDate: raw.tasksByDate || {},
+        planTime: raw.planTime || DEFAULTS.planTime,
+        keywords: {
+          work: (raw.keywords && raw.keywords.work) || DEFAULTS.keywords.work.slice(),
+          tutoring: (raw.keywords && raw.keywords.tutoring) || DEFAULTS.keywords.tutoring.slice()
+        }
+      };
+    } catch (e) {
+      return { tasksByDate: {}, planTime: DEFAULTS.planTime, keywords: { work: DEFAULTS.keywords.work.slice(), tutoring: DEFAULTS.keywords.tutoring.slice() } };
+    }
+  }
+  function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+  let state = loadState();
+
+  /* ---------- Date helpers ---------- */
+  function ymd(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function todayKey() { return ymd(new Date()); }
+  // Tasks spoken in the evening (>= 5pm) belong to tomorrow; otherwise today.
+  function captureKey() {
+    const now = new Date();
+    return now.getHours() >= 17 ? ymd(addDays(now, 1)) : todayKey();
+  }
+  function planHour() { return parseInt((state.planTime || "08:00").split(":")[0], 10); }
+  function friendlyDate(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    const date = new Date(y, m - 1, d);
+    const opts = { weekday: "long", month: "long", day: "numeric" };
+    const tk = todayKey(), tmrw = ymd(addDays(new Date(), 1));
+    const base = date.toLocaleDateString(undefined, opts);
+    if (key === tk) return "Today · " + base;
+    if (key === tmrw) return "Tomorrow · " + base;
+    return base;
+  }
+  function relativeWord(key) {
+    const tk = todayKey(), tmrw = ymd(addDays(new Date(), 1));
+    if (key === tmrw) return "tomorrow";
+    if (key === tk) return "today";
+    return friendlyDate(key);
+  }
+
+  /* ---------- Classification ---------- */
+  function classify(text) {
+    const t = " " + text.toLowerCase() + " ";
+    const hit = (list) => list.some(k => { k = k.trim().toLowerCase(); return k && t.includes(k); });
+    // Tutoring keywords are domain-specific; check them first so generic work words
+    // (meeting/email/call) don't swallow tutoring tasks. Work is still priority 1.
+    if (hit(state.keywords.tutoring)) return 2;
+    if (hit(state.keywords.work)) return 1;
+    return 3;
+  }
+
+  /* ---------- Task CRUD ---------- */
+  function getTasks(key) { return state.tasksByDate[key] || []; }
+  function addTask(key, text, autoPriority) {
+    text = text.trim();
+    if (!text) return;
+    if (!state.tasksByDate[key]) state.tasksByDate[key] = [];
+    state.tasksByDate[key].push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      text: text,
+      priority: autoPriority ? classify(text) : 3,
+      auto: !!autoPriority,
+      done: false,
+      created: Date.now()
+    });
+    saveState();
+  }
+  function removeTask(key, id) {
+    state.tasksByDate[key] = getTasks(key).filter(t => t.id !== id);
+    saveState();
+  }
+  function findTask(key, id) { return getTasks(key).find(t => t.id === id); }
+
+  /* ---------- DOM refs ---------- */
+  const $ = (id) => document.getElementById(id);
+  const viewTonight = $("viewTonight"), viewToday = $("viewToday");
+  const tabTonight = $("tabTonight"), tabToday = $("tabToday");
+  let mode = "tonight";
+
+  function setMode(m) {
+    mode = m;
+    const tonight = m === "tonight";
+    viewTonight.hidden = !tonight;
+    viewToday.hidden = tonight;
+    tabTonight.setAttribute("aria-selected", tonight);
+    tabToday.setAttribute("aria-selected", !tonight);
+    if (tonight) renderCapture(); else renderPlan();
+  }
+
+  /* ---------- Render: capture list ---------- */
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+  function taskRow(key, t, onRerender) {
+    const li = document.createElement("li");
+    li.className = "task" + (t.done ? " done" : "");
+
+    const check = document.createElement("button");
+    check.className = "check" + (t.done ? " on" : "");
+    check.innerHTML = "✓";
+    check.title = "Mark done";
+    check.onclick = () => { t.done = !t.done; saveState(); onRerender(); };
+
+    const span = document.createElement("span");
+    span.className = "text";
+    span.textContent = t.text;
+
+    const badge = document.createElement("button");
+    const meta = PRIORITY_META[t.priority];
+    badge.className = "badge " + meta.cls;
+    badge.textContent = "P" + t.priority + " · " + meta.label;
+    badge.title = "Tap to change priority";
+    badge.onclick = () => { t.priority = (t.priority % 3) + 1; t.auto = false; saveState(); onRerender(); };
+
+    const del = document.createElement("button");
+    del.className = "del"; del.innerHTML = "✕"; del.title = "Delete";
+    del.onclick = () => { removeTask(key, t.id); onRerender(); };
+
+    li.append(check, span, badge, del);
+    return li;
+  }
+
+  function renderCapture() {
+    const key = captureKey();
+    $("planDate").textContent = relativeWord(key);
+    $("captureDateLabel").textContent = relativeWord(key);
+    const list = $("captureList");
+    const tasks = getTasks(key);
+    $("captureCount").textContent = tasks.length ? tasks.length + " task" + (tasks.length > 1 ? "s" : "") : "";
+    list.innerHTML = "";
+    if (!tasks.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "Nothing yet. Tap the mic and tell me what tomorrow looks like.";
+      list.appendChild(li);
+      return;
+    }
+    // newest last, but show in capture order
+    tasks.forEach(t => list.appendChild(taskRow(key, t, renderCapture)));
+    updateTabSubs();
+  }
+
+  /* ---------- Render: plan ---------- */
+  function renderPlan() {
+    const key = todayKey();
+    $("todayDate").textContent = friendlyDate(key);
+    const tasks = getTasks(key).slice();
+    const body = $("planBody");
+    const counts = { 1: 0, 2: 0, 3: 0 };
+    tasks.forEach(t => counts[t.priority]++);
+    const total = tasks.length;
+    const remaining = tasks.filter(t => !t.done).length;
+
+    // Summary
+    $("summaryText").innerHTML = buildSummary(tasks, counts, remaining, total);
+
+    // Stats
+    $("statRow").innerHTML =
+      statCard(1, counts[1]) + statCard(2, counts[2]) + statCard(3, counts[3]);
+
+    // Grouped list, priority 1 -> 3, done sinks to bottom within group
+    body.innerHTML = "";
+    if (!total) {
+      const e = document.createElement("div");
+      e.className = "empty";
+      e.innerHTML = "No tasks captured for today.<br>Head to <b>Tonight</b> to plan ahead.";
+      body.appendChild(e);
+    } else {
+      [1, 2, 3].forEach(p => {
+        const group = tasks.filter(t => t.priority === p).sort((a, b) => (a.done - b.done) || (a.created - b.created));
+        if (!group.length) return;
+        const lbl = document.createElement("div");
+        lbl.className = "group-label " + PRIORITY_META[p].cls;
+        lbl.innerHTML = '<span class="dot ' + PRIORITY_META[p].cls + '"></span> Priority ' + p + " · " + PRIORITY_META[p].label;
+        body.appendChild(lbl);
+        const ul = document.createElement("ul");
+        ul.className = "tasks";
+        group.forEach(t => ul.appendChild(taskRow(key, t, renderPlan)));
+        body.appendChild(ul);
+      });
+    }
+    refreshNotifBar();
+    updateTabSubs();
+  }
+
+  function statCard(p, n) {
+    return '<div class="stat ' + PRIORITY_META[p].cls + '"><div class="n">' + n + '</div><div class="l">' + PRIORITY_META[p].label + '</div></div>';
+  }
+
+  function buildSummary(tasks, counts, remaining, total) {
+    if (!total) return "You have a clear day — nothing on the list. 🌤️";
+    const parts = [];
+    if (counts[1]) parts.push("<b>" + counts[1] + "</b> work " + plural(counts[1], "priority", "priorities"));
+    if (counts[2]) parts.push("<b>" + counts[2] + "</b> tutoring " + plural(counts[2], "task", "tasks"));
+    if (counts[3]) parts.push("<b>" + counts[3] + "</b> other " + plural(counts[3], "item", "items"));
+    let s = "You've got <b>" + total + "</b> " + plural(total, "task", "tasks") + " today";
+    if (parts.length) s += " — " + joinList(parts);
+    s += ".";
+    // Lead recommendation: first undone, highest priority task
+    const lead = tasks.slice().sort((a, b) => (a.done - b.done) || (a.priority - b.priority) || (a.created - b.created))
+                       .find(t => !t.done);
+    if (lead) {
+      s += " Start with your top " + PRIORITY_META[lead.priority].label.toLowerCase() +
+           " item: <b>" + escapeHtml(lead.text) + "</b>.";
+    } else {
+      s += " And you've already cleared everything — nice. ✅";
+    }
+    return s;
+  }
+  function plural(n, a, b) { return n === 1 ? a : b; }
+  function joinList(arr) {
+    if (arr.length === 1) return arr[0];
+    if (arr.length === 2) return arr[0] + " and " + arr[1];
+    return arr.slice(0, -1).join(", ") + ", and " + arr[arr.length - 1];
+  }
+
+  /* ---------- Tab sublabels ---------- */
+  function updateTabSubs() {
+    const cap = getTasks(captureKey()).length;
+    const tod = getTasks(todayKey()).filter(t => !t.done).length;
+    $("tabTonightSub").textContent = cap ? "(" + cap + ")" : "";
+    $("tabTodaySub").textContent = tod ? "(" + tod + ")" : "";
+  }
+
+  /* ---------- Speech recognition ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recog = null, listening = false;
+  const micBtn = $("micBtn"), micLabel = $("micLabel"), interimEl = $("interim");
+
+  function setupSpeech() {
+    if (!SR) {
+      micBtn.disabled = true;
+      micBtn.style.opacity = 0.5;
+      micBtn.style.cursor = "not-allowed";
+      micLabel.textContent = "Voice input isn't supported in this browser";
+      $("speechHint").innerHTML = "Try Chrome, Edge, or Safari for voice. You can still type tasks below.";
+      $("speechHint").classList.add("warn");
+      return;
+    }
+    recog = new SR();
+    recog.continuous = true;
+    recog.interimResults = true;
+    recog.lang = navigator.language || "en-US";
+
+    recog.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) {
+          const phrase = res[0].transcript.trim();
+          if (phrase) {
+            addTask(captureKey(), phrase, true);
+            renderCapture();
+            flashToast("Added: " + phrase);
+          }
+        } else {
+          interim += res[0].transcript;
+        }
+      }
+      interimEl.textContent = interim;
+    };
+    recog.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        flashToast("Microphone blocked — check browser permissions");
+        stopListening();
+      } else if (e.error === "no-speech") {
+        // ignore; keep listening
+      }
+    };
+    recog.onend = () => {
+      // Auto-restart while user intends to keep listening (continuous can drop)
+      if (listening) { try { recog.start(); } catch (e) {} }
+    };
+  }
+
+  function startListening() {
+    if (!recog) return;
+    try { recog.start(); } catch (e) {}
+    listening = true;
+    micBtn.classList.add("live");
+    micLabel.textContent = "Listening… tap to stop";
+    micLabel.classList.add("live");
+    micBtn.textContent = "⏹";
+  }
+  function stopListening() {
+    listening = false;
+    if (recog) { try { recog.stop(); } catch (e) {} }
+    micBtn.classList.remove("live");
+    micLabel.textContent = "Tap to start speaking";
+    micLabel.classList.remove("live");
+    micBtn.textContent = "🎙️";
+    interimEl.textContent = "";
+  }
+  micBtn.onclick = () => { listening ? stopListening() : startListening(); };
+
+  /* ---------- Manual add ---------- */
+  const manualInput = $("manualInput");
+  function doManualAdd() {
+    const v = manualInput.value.trim();
+    if (!v) return;
+    addTask(captureKey(), v, true);
+    manualInput.value = "";
+    renderCapture();
+  }
+  $("manualAdd").onclick = doManualAdd;
+  manualInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doManualAdd(); });
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  function flashToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+  }
+
+  /* ---------- Notifications ---------- */
+  let morningTimer = null;
+  function refreshNotifBar() {
+    const bar = $("notifBar");
+    if (!("Notification" in window)) { bar.hidden = true; return; }
+    bar.hidden = false;
+    if (Notification.permission === "granted") {
+      bar.classList.add("ok");
+      $("notifText").textContent = "Notifications on — your plan will nudge you at " + state.planTime + ".";
+      $("notifBtn").style.display = "none";
+      scheduleMorningNudge();
+    } else if (Notification.permission === "denied") {
+      $("notifText").textContent = "Notifications are blocked in your browser settings.";
+      $("notifBtn").style.display = "none";
+    } else {
+      $("notifText").textContent = "Get an 8 AM nudge with your plan.";
+      $("notifBtn").style.display = "";
+    }
+  }
+  $("notifBtn").onclick = async () => {
+    if (!("Notification" in window)) return;
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      flashToast("Notifications enabled 🔔");
+      scheduleMorningNudge();
+    }
+    refreshNotifBar();
+  };
+
+  function scheduleMorningNudge() {
+    if (morningTimer) clearTimeout(morningTimer);
+    const [h, m] = (state.planTime || "08:00").split(":").map(Number);
+    const now = new Date();
+    const next = new Date();
+    next.setHours(h, m, 0, 0);
+    if (next <= now) next.setDate(next.getDate() + 1);
+    const ms = next - now;
+    // setTimeout caps ~24.8 days; our horizon is < 24h so this is fine while the tab/PWA lives.
+    morningTimer = setTimeout(fireMorningNudge, ms);
+  }
+  function fireMorningNudge() {
+    const tasks = getTasks(todayKey());
+    const counts = { 1: 0, 2: 0, 3: 0 };
+    tasks.forEach(t => counts[t.priority]++);
+    let body;
+    if (!tasks.length) {
+      body = "No tasks today — enjoy the clear morning. 🌤️";
+    } else {
+      const bits = [];
+      if (counts[1]) bits.push(counts[1] + " work");
+      if (counts[2]) bits.push(counts[2] + " tutoring");
+      if (counts[3]) bits.push(counts[3] + " other");
+      body = tasks.length + " tasks today: " + bits.join(", ") + ". Tap to see your plan.";
+    }
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(reg => reg.showNotification("☀️ Today's plan", { body, icon: "icon.svg", badge: "icon.svg", tag: "nightcap-morning" }));
+      } else {
+        new Notification("☀️ Today's plan", { body });
+      }
+    } catch (e) {}
+    scheduleMorningNudge(); // re-arm for the following day
+  }
+
+  /* ---------- Settings ---------- */
+  const scrim = $("scrim");
+  function openSettings() {
+    $("planTime").value = state.planTime;
+    $("kwWork").value = state.keywords.work.join(", ");
+    $("kwTutoring").value = state.keywords.tutoring.join(", ");
+    scrim.classList.add("open");
+  }
+  function closeSettings() { scrim.classList.remove("open"); }
+  $("openSettings").onclick = openSettings;
+  $("closeSettings").onclick = closeSettings;
+  scrim.addEventListener("click", (e) => { if (e.target === scrim) closeSettings(); });
+
+  function parseKeywords(v) {
+    return v.split(/[,\n]/).map(s => s.trim().toLowerCase()).filter(Boolean);
+  }
+  $("saveSettings").onclick = () => {
+    state.planTime = $("planTime").value || "08:00";
+    state.keywords.work = parseKeywords($("kwWork").value);
+    state.keywords.tutoring = parseKeywords($("kwTutoring").value);
+    // Re-classify any auto-classified tasks so new keywords take effect.
+    Object.values(state.tasksByDate).forEach(list => list.forEach(t => { if (t.auto) t.priority = classify(t.text); }));
+    saveState();
+    closeSettings();
+    flashToast("Settings saved");
+    scheduleMorningNudge();
+    (mode === "tonight" ? renderCapture : renderPlan)();
+  };
+  $("resetAll").onclick = () => {
+    if (!confirm("Delete all saved tasks and reset settings? This can't be undone.")) return;
+    localStorage.removeItem(STORE_KEY);
+    state = loadState();
+    closeSettings();
+    flashToast("Cleared");
+    init();
+  };
+
+  /* ---------- Tabs ---------- */
+  tabTonight.onclick = () => setMode("tonight");
+  tabToday.onclick = () => setMode("today");
+
+  /* ---------- Service worker ---------- */
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
+  /* ---------- Init ---------- */
+  function init() {
+    setupSpeech();
+    updateTabSubs();
+    // Default view: in the morning window (plan time → noon) with tasks waiting, open Today.
+    const h = new Date().getHours();
+    const hasToday = getTasks(todayKey()).length > 0;
+    const startToday = hasToday && h >= planHour() && h < 12;
+    setMode(startToday ? "today" : "tonight");
+    refreshNotifBar();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
